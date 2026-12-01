@@ -132,6 +132,18 @@ suites = {
             ],
             estimated_time=30,
         ),
+        BenchFile(
+            "bench_layernorm_scale_shift.py",
+            args=[
+                "--case",
+                "19,4096",
+                "--case",
+                "3680,4096",
+                "--case",
+                "16464,5120",
+            ],
+            estimated_time=30,
+        ),
         BenchFile("bench_top_k_top_p_sampling_from_probs.py"),
         BenchFile("bench_min_p_sampling_from_probs.py"),
         BenchFile("bench_biased_topk.py"),

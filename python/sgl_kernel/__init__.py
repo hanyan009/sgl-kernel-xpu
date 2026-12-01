@@ -86,6 +86,7 @@ from sgl_kernel.elementwise import (
     grouped_gemma_rmsnorm,
     indexed_gate_bf16_,
     indexed_scale_shift_bf16_,
+    layernorm_scale_shift,
     multimodal_rotary_embedding,
     qwen4_gate_reduce,
     qwen4_gate_value,

@@ -63,6 +63,36 @@ def rmsnorm_indexed_scale_shift(
     )
 
 
+def layernorm_scale_shift(
+    x: torch.Tensor,
+    scale: torch.Tensor,
+    shift: Optional[torch.Tensor] = None,
+    weight: Optional[torch.Tensor] = None,
+    bias: Optional[torch.Tensor] = None,
+    eps: float = 1e-6,
+) -> torch.Tensor:
+    r"""LayerNorm followed by AdaLN modulation, returning a new tensor.
+
+    Computes ``layer_norm(x)[* weight + bias] * (1 + scale) + shift``. For rows
+    that torch-xpu normalizes with its vectorized LayerNorm (``hidden`` a multiple
+    of 4 in [256, 8192], rows aligned to ``4 * element_size``) the result equals the
+    eager chain ``F.layer_norm(x) * (1 + scale) + shift`` value for value: the
+    statistics use torch-xpu's reduction order and every op rounds to the dtype of
+    ``x`` like the eager kernels. Other shapes and unaligned views use fp32
+    statistics and a single rounding at the store.
+
+    ``x`` is a contiguous ``[batch, seq_len, hidden]`` fp32/fp16/bf16 XPU tensor with
+    ``hidden <= 8192``. ``scale`` and ``shift`` (``shift=None`` means no shift) hold
+    ``hidden`` elements shared by every row, or ``batch * hidden`` elements, one row of
+    modulation per batch element (``[hidden]``, ``[batch, hidden]`` or
+    ``[batch, 1, hidden]``). They and ``weight``/``bias`` (``[hidden]``, both optional)
+    are contiguous and share one dtype: the dtype of ``x`` or float32.
+    """
+    return torch.ops.sgl_kernel.layernorm_scale_shift(
+        x, scale, shift, weight, bias, eps
+    )
+
+
 def fused_add_rmsnorm(
     input: torch.Tensor,
     residual: torch.Tensor,
